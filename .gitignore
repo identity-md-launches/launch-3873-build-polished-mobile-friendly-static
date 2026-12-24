@@ -1,0 +1,8 @@
+node_modules/
+.npm/
+.cache/
+*.log
+*.local
+.vite/
+coverage/
+tests/e2e/.tmp/
