@@ -43,6 +43,9 @@ export function RipDialog({ packId, open, pendingWei, demo, onClose, onRip }: Ri
       {pendingWei !== null && pendingWei > 0n && (
         <p className="callout">Claim the pending {formatEth(pendingWei)} first. It may not be claimable after the rip.</p>
       )}
+      {pendingWei === null && (
+        <p className="callout">This pack’s rewards couldn’t be read. Any pending ETH may not be claimable after the rip.</p>
+      )}
       {demo && <p className="muted">Demo pack: no wallet or real items are involved.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">

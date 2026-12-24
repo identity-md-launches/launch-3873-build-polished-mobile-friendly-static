@@ -63,6 +63,7 @@ npx playwright install chromium webkit     # once
 npm run build && npm run e2e               # demo mode, on the built export
 BROWSER=webkit npm run e2e
 npm run e2e:wallet                         # wallet path on a local chain; needs Foundry
+BROWSER=webkit npm run e2e:wallet
 ```
 
 `e2e:wallet` starts a local `anvil` with chain ID 57073 and deploys the test contracts in `tests/e2e/fixtures`. Those contracts are fixtures written for this test. They are not the Shrink Wrapped contracts.
@@ -75,7 +76,8 @@ Results on the committed build, 2026-12-24:
 | Unit tests | 14 of 14 |
 | Demo mode, Chromium | 24 of 24 |
 | Demo mode, WebKit | 23 of 23 |
-| Wallet path, local chain | 12 of 12 |
+| Wallet path, local chain, Chromium | 15 of 15 |
+| Wallet path, local chain, WebKit | 15 of 15 |
 
 The real contracts and real wallets haven't been tested, because no deployed contracts were supplied. Full results, review findings and limitations are in [`docs/VALIDATION.md`](docs/VALIDATION.md). The design system is in [`DESIGN.md`](DESIGN.md).
 

@@ -62,6 +62,7 @@ Body line height is 1.55, and headings run from 1.02 to 1.4. Only the `h1` style
 
 | Width | What changes |
 | --- | --- |
+| Up to 368px | The header tightens so "Switch to Ink" or any address fits: 24px brand mark, 8px column gap, 8px wallet button padding. The button stays 44px tall |
 | Under 416px | A tier's burn amount moves below its name |
 | Under 640px | The tier table becomes stacked rows. Dialogs become bottom sheets |
 | 640px and up | Packs show the card beside its facts. Dialogs are centered at 440px |
@@ -97,7 +98,7 @@ There are no drop shadows. Depth comes from three things:
 
 `interactive` tilts the card toward a mouse pointer. `decorative` hides it from screen readers when nearby text says the same. Call `revealPack(container)` before animating a card that may be off screen.
 
-**Buttons**: `.button`, with `.primary` (one per view), `.danger` (confirms a rip), `.danger-quiet` (opens the rip dialog), `.small` and `.wide`. They are 48px tall, or 40px when small, and scale to 0.96 when pressed. Disabled buttons fade to 60%. While busy, the label says what is happening.
+**Buttons**: `.button`, with `.primary` (one per view), `.danger` (confirms a rip), `.danger-quiet` (opens the rip dialog), `.small` and `.wide`. They are 48px tall, or 40px when small, and scale to 0.96 when pressed. Disabled buttons fade to 60%. While busy, the label says what is happening. A disabled claim button gives the reason: "Nothing to claim" for a confirmed zero, "Rewards unavailable" when the read failed.
 
 **Choice**: `src/components/Choice.tsx`. Native radios drawn as joined rows, or as chips with `compact`. Selection shows in the radio, the fill and the outline.
 
@@ -122,6 +123,7 @@ There are no drop shadows. Depth comes from three things:
 - Do say beside the control when an action burns tokens or can't be undone.
 - Don't put a `.plastic` panel inside another, or add a border or drop shadow to one.
 - Don't add fighting imagery, audit badges or promised returns.
+- Don't show a failed read as zero. Say "Unavailable", or label a total "(partial)" when only some packs answered.
 - Don't show sample data without `DemoNote` or a label that says it's a sample.
 
 To add a view: add its name to `ROUTES` in `src/lib/router.ts`, add it to `NAV` and `VIEWS` in `src/App.tsx`, then start from `<div className="wrap view">` with a `.view-head` holding an `h1` that has `tabIndex={-1}`.

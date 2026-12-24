@@ -14,12 +14,13 @@ All four views were reviewed: Overview, Seal, My packs and Demo, plus the wallet
 | Unit tests | `npm test` | 14 of 14 passed |
 | Demo mode in Chromium | `npm run e2e` | 24 of 24 passed |
 | Demo mode in WebKit (Safari's engine) | `BROWSER=webkit npm run e2e` | 23 of 23 passed. The large-text check is Chromium only |
-| Wallet path on a local chain | `npm run e2e:wallet` | 12 of 12 passed in Chromium |
+| Wallet path on a local chain | `npm run e2e:wallet` | 15 of 15 passed in Chromium |
+| Wallet path in WebKit | `BROWSER=webkit npm run e2e:wallet` | 15 of 15 passed |
 | Design probe, taste@1 | `taste.mjs` on `dist/` | 16 of 16 passed. It measures the Overview page only |
 
 The demo run serves `dist/` from a subpath. It covers navigation, tier limits, modes, the item form, sealing, sync, claim, the rip dialog, the souvenir after a reload, the calculator, focus movement, reduced motion, sideways scroll at 320, 390, 700, 832, 1024 and 1440px, and a 200% browser font size at 640px. It also confirms demo mode makes no outside requests and logs no console errors.
 
-The wallet run uses `anvil` with chain ID 57073, a scripted EIP-6963 wallet and test contracts. It covers connecting, adding Ink, on-chain item checks, a declined request, exact approvals for all three token types, the 10,000 $SHRINK burn, the commitment, `sync()`, `claim()`, `ripSeal()` returning the items, and disconnecting.
+The wallet run uses `anvil` with chain ID 57073, a scripted EIP-6963 wallet and test contracts. It covers connecting, adding Ink, on-chain item checks, a declined request, exact approvals for all three token types, the 10,000 $SHRINK burn, the commitment, `sync()`, `claim()`, `ripSeal()` returning the items, and disconnecting. It also checks the header at seven widths from 320 to 390px, on the wrong network and with an address, using both the real label and the widest possible address. And it fails `pendingRewards` reads to check that the dashboard never shows them as zero.
 
 The public Ink RPC was checked directly on the same day. It returned chain ID 57073, accepts batched calls and allows browser requests.
 
@@ -57,17 +58,27 @@ Lettering inside the pack artwork wasn't measured. The same facts appear as text
 
 | Severity | Where | Finding | Fix |
 | --- | --- | --- | --- |
-| High | `src/styles.css:238` | In Safari's engine, the focus ring vanished when arrow keys moved between radios | The page tracks keyboard use and shows the ring on any focused radio row |
+| High | `src/styles.css:244` | In Safari's engine, the focus ring vanished when arrow keys moved between radios | The page tracks keyboard use and shows the ring on any focused radio row |
 | High | `src/components/PackCard.tsx:27` | On phones the seal and rip animations played off screen | The card scrolls into view first |
 | Medium | `src/styles.css:124` | At 390px, Connect dropped to a third header row | It now shares the first row with the brand |
-| Medium | `src/styles.css:259` | At 200% text size, item labels overflowed their tiles | Tiles are sized in rem and labels wrap |
+| Medium | `src/styles.css:265` | At 200% text size, item labels overflowed their tiles | Tiles are sized in rem and labels wrap |
 | Medium | `src/views/Demo.tsx:41` | Keyboard focus was lost after "Wrap it again" | Focus moves to the button that replaces it |
 | Medium | `src/views/Seal.tsx:251` | An ERC-1155 approval covers a whole collection, and nothing said so | A notice appears when a pack holds one |
 | Medium | `src/views/Seal.tsx:200` | "Mystery" and "Blind" could suggest on-chain privacy | The builder says anyone can read the items on Ink |
 | Low | `src/styles.css:63` | Pack headings were as large as the page heading | Headings now step down in size |
-| Low | `src/styles.css:179` | Tier columns didn't line up on phones | They use equal columns |
+| Low | `src/styles.css:185` | Tier columns didn't line up on phones | They use equal columns |
 | Low | `src/components/PackCard.tsx:139` | The highlight sweep spilled past the film | It's clipped to the film |
 | Low | `src/components/Streak.tsx:27` | Labels for unselected chart lines were too faint | Only the lines fade |
+
+## Findings from independent review
+
+Both were reproduced on the previous build before anything changed. The new checks failed on that source and pass now.
+
+| Severity | Where | Finding | Fix |
+| --- | --- | --- | --- |
+| High | `src/styles.css:131` | At 320px a connected wallet pushed the header off screen. The page measured 333px wide with "Switch to Ink" and 340px with the reported address in Chromium, 334px and 343px in WebKit | A tighter header up to 368px (23rem). The review suggested 352px, but an address made of wide letters still needed 362px in WebKit |
+| Medium | `src/views/Packs.tsx:91`, `src/views/Packs.tsx:131` | A failed reward read showed "Nothing to claim", and a partial sum looked like the full total | The button reads "Rewards unavailable" and the total reads "Pending (partial)". It stays "Unavailable" when no pack answered |
+| Medium | `src/components/RipDialog.tsx:46` | The rip dialog said nothing when the reward read had failed. Found while fixing the row above | It warns that pending ETH may not be claimable after the rip |
 
 ## Limitations
 

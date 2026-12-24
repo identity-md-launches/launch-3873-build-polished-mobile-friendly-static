@@ -88,7 +88,7 @@ function PackRow({ pack, now, demoMode, locked, actions, say }: { pack: LivePack
         {error && <p className="error" role="alert">{error}</p>}
         {!open && (
           <div className="actions">
-            <button type="button" className="button" onClick={claim} disabled={claiming || locked || !claimable}>{claiming ? "Claiming" : claimable ? "Claim ETH" : "Nothing to claim"}</button>
+            <button type="button" className="button" onClick={claim} disabled={claiming || locked || !claimable}>{claiming ? "Claiming" : claimable ? "Claim ETH" : pack.pendingWei === null ? "Rewards unavailable" : "Nothing to claim"}</button>
             <button type="button" className="button danger-quiet" onClick={() => setAsking(true)} disabled={locked}>Rip the plastic</button>
           </div>
         )}
@@ -107,6 +107,7 @@ function PackList({ packs, demoMode, locked = false, actions, sync }: { packs: L
   const pending = sealed.reduce((sum, p) => sum + (p.pendingWei ?? 0n), 0n);
   const weight = sealed.reduce((sum, p) => sum + (p.tier && p.sealedAt ? packWeight(p.tier.base, daysSealed(p.sealedAt, now)) : 0), 0);
   const unread = sealed.some((p) => p.pendingWei === null);
+  const readable = sealed.some((p) => p.pendingWei !== null);
 
   const runSync = async () => {
     setSyncing(true);
@@ -127,7 +128,7 @@ function PackList({ packs, demoMode, locked = false, actions, sync }: { packs: L
         <dl className="facts">
           <div><dt>Sealed</dt><dd className="num">{formatWhole(sealed.length)}</dd></div>
           <div><dt>Total weight</dt><dd className="num">{formatX(weight)}</dd></div>
-          <div><dt>Pending</dt><dd className="num">{unread && pending === 0n ? "Unavailable" : formatEth(pending)}</dd></div>
+          <div><dt>{unread && readable ? "Pending (partial)" : "Pending"}</dt><dd className="num">{unread && !readable ? "Unavailable" : formatEth(pending)}</dd></div>
         </dl>
         <button type="button" className="button" onClick={runSync} disabled={syncing || locked}>{syncing ? "Syncing" : "Sync rewards"}</button>
         <p className="muted">{demoMode ? "Sync adds sample ETH and splits it by weight." : "Sync updates the vault’s reward totals. It costs gas and works for every pack at once."}</p>
